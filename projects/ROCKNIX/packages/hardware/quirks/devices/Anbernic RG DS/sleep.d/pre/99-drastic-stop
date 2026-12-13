@@ -1,7 +1,11 @@
 #!/bin/sh
 
 # DraStic specifically needs to be told to stop so it doesn't backlog dynarec
-# instructions while the cpu is clocking down before sleep fully completes
-if pgrep drastic; then
-    kill -STOP $(pidof drastic)
+# instructions while the cpu is clocking down before sleep fully completes.
+# pidof matches the exact process name; "pgrep drastic" also matched this
+# script (99-drastic-stop) and ran kill without a pid.
+DRASTIC_PIDS=$(pidof drastic)
+if [ -n "${DRASTIC_PIDS}" ]; then
+    kill -STOP ${DRASTIC_PIDS}
 fi
+exit 0

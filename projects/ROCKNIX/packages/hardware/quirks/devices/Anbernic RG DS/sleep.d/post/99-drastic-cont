@@ -1,6 +1,10 @@
 #!/bin/sh
 
-# Resume DraStic if it's still there
-if pgrep drastic; then
-    kill -CONT $(pidof drastic)
+# Resume DraStic if it's still there.
+# pidof matches the exact process name; "pgrep drastic" also matched this
+# script (99-drastic-cont) and ran kill without a pid.
+DRASTIC_PIDS=$(pidof drastic)
+if [ -n "${DRASTIC_PIDS}" ]; then
+    kill -CONT ${DRASTIC_PIDS}
 fi
+exit 0
