@@ -299,3 +299,10 @@ fi
 if [ -x /usr/bin/drastic-config-migrate ]; then
   /usr/bin/drastic-config-migrate
 fi
+
+# azahar-sa 2127.1.1: the launcher no longer forces the shader JIT off (the
+# aarch64 JIT fix is patched in), so turn it back on in existing configs
+if [ -f /storage/.config/azahar/qt-config.ini ]; then
+  sed -i '/^use_shader_jit=/c\use_shader_jit=true' /storage/.config/azahar/qt-config.ini
+  sed -i '/^use_shader_jit\\default=/c\use_shader_jit\\default=true' /storage/.config/azahar/qt-config.ini
+fi

@@ -210,10 +210,6 @@ case "${SLAYOUT}" in
     ;;
 esac
 
-# Force Disable Shader JIT
-sed -i '/^use_shader_jit=/c\use_shader_jit=false' ${CONF_FILE}
-sed -i '/^use_shader_jit\\default=/c\use_shader_jit\\default=false' ${CONF_FILE}
-
 # Video Backend - default to Vulkan
 sed -i '/^graphics_api\\default=/c\graphics_api\\default=false' ${CONF_FILE}
 
