@@ -12,16 +12,25 @@ PKG_LONGDESC="Video player based on MPlayer/mplayer2 https://mpv.io"
 
 if [ "${OPENGLES_SUPPORT}" = yes ]; then
   PKG_DEPENDS_TARGET+=" ${OPENGLES}"
-  PKG_MESON_OPTS_TARGET+=" -Dgl=disabled -Degl=enabled"
 fi
 
 if [ "${OPENGL_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${OPENGL} glu libglvnd"
-  PKG_MESON_OPTS_TARGET+=" -Dgl=enabled -Degl=disabled"
+fi
+
+# "gl" is mpv's master switch for every OpenGL output and "egl" is what the
+# Wayland and DRM GL contexts and the drm_prime interop are built on. Without
+# EGL vo=gpu has no context on Wayland and mpv falls back to wlshm, which
+# scales and copies every frame on the CPU.
+if [ "${OPENGLES_SUPPORT}" = yes -o "${OPENGL_SUPPORT}" = "yes" ]; then
+  PKG_MESON_OPTS_TARGET+=" -Dgl=enabled -Degl=enabled -Ddrm=enabled"
 fi
 
 if [ "${DISPLAYSERVER}" = "wl" ]; then
   PKG_MESON_OPTS_TARGET+=" -Dwayland=enabled"
+  if [ "${OPENGLES_SUPPORT}" = yes -o "${OPENGL_SUPPORT}" = "yes" ]; then
+    PKG_MESON_OPTS_TARGET+=" -Degl-wayland=enabled"
+  fi
 else
   PKG_MESON_OPTS_TARGET+=" -Dwayland=disabled"
 fi
