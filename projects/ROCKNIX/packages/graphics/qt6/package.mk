@@ -8,7 +8,7 @@ PKG_LICENSE="GPL"
 PKG_SITE="https://download.qt.io"
 PKG_URL="${PKG_SITE}/archive/qt/${PKG_VERSION_MAJOR}/${PKG_VERSION}/single/qt-everywhere-src-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_TARGET="toolchain qt6:host openssl libjpeg-turbo libpng pcre2 sqlite zlib freetype SDL2 gstreamer gst-plugins-base gst-plugins-good gst-libav"
-PKG_DEPENDS_HOST="gcc:host llvm:host mesa:host"
+PKG_DEPENDS_HOST="gcc:host llvm:host"
 PKG_LONGDESC="A cross-platform application and UI framework"
 
 # Apply project-specific patches
@@ -16,11 +16,9 @@ PKG_PATCH_DIRS="${PROJECT}"
 
 # Set OpenGL or OpenGLES support for CMake
 if [ "${OPENGL_SUPPORT}" = "yes" ]; then
-  PKG_DEPENDS_HOST+=" ${OPENGL}"
   PKG_DEPENDS_TARGET+=" ${OPENGL}"
   PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_opengl=ON -DQT_FEATURE_opengles2=OFF"
 elif [ "${OPENGLES_SUPPORT}" = "yes" ]; then
-  PKG_DEPENDS_HOST+=" ${OPENGLES}"
   PKG_DEPENDS_TARGET+=" ${OPENGLES}"
   PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_opengles2=ON -DQT_FEATURE_opengl=OFF"
 else
@@ -81,6 +79,7 @@ pre_configure_host() {
                          -DQT_GENERATE_SBOM=OFF \
                          -DQT_FEATURE_icu=OFF \
                          -DQT_FEATURE_wayland=ON \
+                         -DINPUT_opengl=no \
                          -DBUILD_WITH_PCH=OFF"
 }
 
