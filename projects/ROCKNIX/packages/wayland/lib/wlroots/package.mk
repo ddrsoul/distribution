@@ -13,6 +13,7 @@ case ${DEVICE} in
     PKG_VERSION="0.19.2"
     PKG_SHA256="f0530ecaa8739d15f97bd1e1edddb77e281d57e42d4263fccb67157f71730d17"
     PKG_URL="${PKG_SITE}/-/archive/${PKG_VERSION}/wlroots-${PKG_VERSION}.tar.gz"
+    PKG_PATCH_DIRS+=" tablet-pad"
   ;;
   RK3588|SDM845)
     PKG_VERSION="0.17.4-rk"
@@ -21,7 +22,7 @@ case ${DEVICE} in
   ;;
   *)
     PKG_VERSION="0.19.0-rk"
-    PKG_PATCH_DIRS+=" libmali"
+    PKG_PATCH_DIRS+=" libmali tablet-pad"
     PKG_SHA256="cf247be7ec6b7be834a2469c6738aa4515e1cb085c6668cdf071bb5a0dc0f524"
     PKG_URL="https://github.com/stolen/rockchip-wlroots/archive/refs/tags/${PKG_VERSION}.tar.gz"
   ;;

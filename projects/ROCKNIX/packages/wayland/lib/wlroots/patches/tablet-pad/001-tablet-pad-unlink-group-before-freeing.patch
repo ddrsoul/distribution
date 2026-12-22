@@ -1,0 +1,46 @@
+From 2e588f218f153f308b045ca49d6a3b7ef53501e6 Mon Sep 17 00:00:00 2001
+From: liupeng <liupeng01@kylinos.cn>
+Date: Tue, 22 Sep 2026 17:29:06 +0800
+Subject: [PATCH] backend/libinput/tablet_pad: unlink group before freeing it
+
+group_destroy() frees a wlr_tablet_pad_group but never removes it from
+pad->groups.  On the success path this leaves a dangling list node
+behind: wlr_tablet_pad_finish() then logs "wlr_tablet_pad groups is not
+empty", and any later walk of the list dereferences freed memory.
+
+The failure path has the opposite problem: add_pad_group_from_libinput()
+jumps to group_fail before the group is inserted, so group->link is
+uninitialised and cannot be passed to wl_list_remove() unconditionally.
+
+Initialise the link right after allocation and remove it in
+group_destroy(), so both paths keep the list consistent.
+
+Signed-off-by: liupeng <liupeng01@kylinos.cn>
+---
+ backend/libinput/tablet_pad.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/backend/libinput/tablet_pad.c b/backend/libinput/tablet_pad.c
+index 9d090198a..63cac70db 100644
+--- a/backend/libinput/tablet_pad.c
++++ b/backend/libinput/tablet_pad.c
+@@ -11,6 +11,7 @@ const struct wlr_tablet_pad_impl libinput_tablet_pad_impl = {
+ };
+ 
+ static void group_destroy(struct wlr_tablet_pad_group *group) {
++	wl_list_remove(&group->link);
+ 	free(group->buttons);
+ 	free(group->strips);
+ 	free(group->rings);
+@@ -27,6 +28,8 @@ static void add_pad_group_from_libinput(struct wlr_tablet_pad *pad,
+ 		return;
+ 	}
+ 
++	wl_list_init(&group->link);
++
+ 	for (size_t i = 0; i < pad->ring_count; ++i) {
+ 		if (libinput_tablet_pad_mode_group_has_ring(li_group, i)) {
+ 			++group->ring_count;
+-- 
+GitLab
+

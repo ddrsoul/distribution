@@ -1,0 +1,55 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2026-present ROCKNIX (https://github.com/ROCKNIX)
+
+# logind does not suspend on lid close while a charger is connected
+# (HandleLidSwitchExternalPower=ignore), so turn the backlights off instead.
+#   rocknix-lid-charging close   stays running until the lid opens
+#   rocknix-lid-charging open
+
+PID_FILE="/run/rocknix-lid-charging.pid"
+
+if [ "${1}" = "open" ]; then
+  [ -f "${PID_FILE}" ] && kill "$(cat "${PID_FILE}")" 2>/dev/null
+  exit 0
+fi
+
+[ "${1}" = "close" ] || exit 1
+# systemd-ac-power uses the same check as logind
+systemd-ac-power || exit 0
+[ -f "${PID_FILE}" ] && kill -0 "$(cat "${PID_FILE}")" 2>/dev/null && exit 0
+
+# Remember each backlight: on dual screen devices one may already be off.
+declare -A SAVED
+for BL in /sys/class/backlight/*/bl_power; do
+  SAVED["${BL}"]="$(cat "${BL}")"
+done
+
+restore() {
+  trap - EXIT TERM INT
+  for BL in "${!SAVED[@]}"; do
+    echo "${SAVED[${BL}]}" >"${BL}"
+  done
+  rm -f "${PID_FILE}"
+}
+
+# TERM also arrives when the sleep hook stops input.service, so the screens
+# are never left dark if the device is suspended with the power button.
+trap 'restore; exit 0' TERM INT
+trap restore EXIT
+echo $$ >"${PID_FILE}"
+
+for BL in "${!SAVED[@]}"; do
+  echo 4 >"${BL}"
+done
+
+while systemd-ac-power; do
+  sleep 2 &
+  wait $!
+done
+
+# Unplugged with the lid still closed. logind re-evaluates a closed lid after
+# any event it handles, so a property read is enough to make it suspend now.
+restore
+busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+  org.freedesktop.login1.Manager OnExternalPower >/dev/null
