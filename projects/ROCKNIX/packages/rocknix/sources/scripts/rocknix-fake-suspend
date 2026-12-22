@@ -328,6 +328,10 @@ HW_SUSPEND_ENABLED=$?
 
 if [[ $HW_SUSPEND_ENABLED -eq 0 ]]; then
   ${DEBUG} && log $0 "Hardware suspend enabled, exiting"
+  # RK3566 stays awake with the lid closed while charging: turn the screens off
+  if [[ "${HW_DEVICE}" = "RK3566" && "${1}" = "lid" ]]; then
+    exec /usr/bin/rocknix-lid-charging "${2}"
+  fi
   exit 0
 fi
 
