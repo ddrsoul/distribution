@@ -24,12 +24,17 @@ fi
 
 MPV_OPTS=()
 
-# Hardware decode (enabled by default). auto-safe tries drm (v4l2-request,
-# zero-copy into the GL output) first, then drm-copy, then software.
+# Hardware decode (enabled by default). Use the -copy variants: importing the
+# decoder's buffers straight into the GPU needs a row pitch divisible by 64 on
+# Mali, so e.g. 720 pixel wide video fails and shows a blue screen.
 if [[ "${HWDEC}" == "0" ]]; then
   MPV_OPTS+=("--hwdec=no")
 else
-  MPV_OPTS+=("--hwdec=auto-safe")
+  MPV_OPTS+=("--hwdec=auto-copy-safe")
+  # mpv opens renderD128 by default, which does not exist with libmali
+  if [[ ! -e /dev/dri/renderD128 && -e /dev/dri/card0 ]]; then
+    MPV_OPTS+=("--drm-device=/dev/dri/card0")
+  fi
 fi
 
 # Auto-resume playback (enabled by default). The quit hotkey sends Q, which
