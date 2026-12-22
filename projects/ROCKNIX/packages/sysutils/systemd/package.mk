@@ -213,6 +213,10 @@ post_makeinstall_target() {
   # tune logind.conf
   sed -e "s,^.*HandleLidSwitch=.*$,HandleLidSwitch=suspend,g" -i ${INSTALL}/etc/systemd/logind.conf
   sed -e "s,^.*HandlePowerKey=.*$,HandlePowerKey=suspend,g" -i ${INSTALL}/etc/systemd/logind.conf
+  if [ "${DEVICE}" = "RK3566" ]; then
+    # Closing the lid does not suspend while a charger is connected
+    sed -e "s,^.*HandleLidSwitchExternalPower=.*$,HandleLidSwitchExternalPower=ignore,g" -i ${INSTALL}/etc/systemd/logind.conf
+  fi
 
   # SYSTEMD-RESOLVED CONFIGURATION
   sed -i 's/^#MulticastDNS=yes/MulticastDNS=no/' ${INSTALL}/etc/systemd/resolved.conf || echo "MulticastDNS=no" >> ${INSTALL}/etc/systemd/resolved.conf
