@@ -56,15 +56,17 @@ jobs:
           done
           ls -la
 
-      - name: Create release
-        uses: ncipollo/release-action@v1
-        with:
-          tag: ${{ env.TAG }}
-          commit: ${{ env.COMMIT }}
-          name: ${{ env.TITLE }}
-          bodyFile: .github/release-notes/${{ env.TAG }}.md
-          artifacts: release/*
-          allowUpdates: true
-          replacesArtifacts: true
-          makeLatest: true
-          token: ${{ github.token }}
+      # GitHub does not let the workflow token create or edit a release on a
+      # commit whose workflows differ from the default branch. To release before
+      # dev-next is merged, create a draft by hand first (gh release create
+      # --draft); this step then only uploads the files into it.
+      - name: Create release or fill the existing one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$COMMIT" --title "$TITLE" --latest \
+              --notes-file ".github/release-notes/$TAG.md"
+          fi
+          gh release upload "$TAG" release/* --clobber
