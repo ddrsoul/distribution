@@ -59,7 +59,7 @@ case "${DEVICE}" in
     [ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 desmume-lr gpsp-lr pcsx_rearmed-lr yabadabadoo-lr"
     PKG_DEPENDS_TARGET+=" common-shaders glsl-shaders"
     PKG_EMUS+=" box64 azahar-sa dolphin-sa drastic-sa mednafen melonds-sa portmaster scummvmsa yabasanshiro-sa duckstation-sa"
-    LIBRETRO_CORES+=" azahar-lr dolphin-lr flycast2021-lr geolith-lr uae4arm"
+    LIBRETRO_CORES+=" arqsat-lr azahar-lr dolphin-lr flycast2021-lr geolith-lr uae4arm"
     PKG_RETROARCH+=" retropie-shaders"
     ;;
   RK3588)
@@ -1117,6 +1117,10 @@ makeinstall_target() {
       case ${DEVICE} in
         S922X) ;;
         *) add_emu_core saturn retroarch yabadabadoo false ;;
+      esac
+      # built for ARM64 only and tested on RK3566 (see LIBRETRO_CORES)
+      case ${DEVICE} in
+        RK3566) add_emu_core saturn retroarch arq_sat false ;;
       esac
       ;;
     x86_64)

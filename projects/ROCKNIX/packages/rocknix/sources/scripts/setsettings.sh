@@ -951,6 +951,20 @@ function set_saturnopts() {
         sed -i '/kronos_use_cs = /c\kronos_use_cs = "'${COMPUTE_SHADER}'"' "${KRONOSOPT}"
         local TRANSPARENCY="$(game_setting transparency)"
         sed -i '/kronos_mesh_mode = /c\kronos_mesh_mode = "'${TRANSPARENCY}'"' "${KRONOSOPT}"
+    elif [ "${CORE}" = "arq_sat" ]
+    then
+        log "Set up arqSAT..."
+        local ARQSATDIR="${RETROARCH_PATH}/config/arqSAT"
+        mkdir -p "${ARQSATDIR}"
+        # arqSAT.cfg is a core override: it keeps the saves in a folder of their own, as arqSAT
+        # can't read the .srm of the YabaSanshiro cores and would overwrite it.
+        for ARQSATFILE in arqSAT.opt arqSAT.cfg
+        do
+            [ -f "${ARQSATDIR}/${ARQSATFILE}" ] || cp "/usr/config/retroarch/${ARQSATFILE}" "${ARQSATDIR}/${ARQSATFILE}"
+        done
+        local MODE="$(game_setting emulation_mode)"
+        sed -i '/^arq_sat_mode = /d' "${ARQSATDIR}/arqSAT.opt"
+        echo "arq_sat_mode = \"${MODE:-Fastest}\"" >> "${ARQSATDIR}/arqSAT.opt"
     fi
 }
 
