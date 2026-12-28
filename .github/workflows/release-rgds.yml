@@ -21,10 +21,10 @@ on:
         required: true
 
 env:
-  RUN_ID: ${{ inputs.run_id || '50983899717' }}
-  TAG: ${{ inputs.tag || 'rgds-20261222' }}
-  COMMIT: ${{ inputs.commit || 'b72d8a6c2353096d2cc508ad48233fb6371c2e85' }}
-  TITLE: ROCKNIX RG DS 2026-12-22
+  RUN_ID: ${{ inputs.run_id || '52292241031' }}
+  TAG: ${{ inputs.tag || 'rgds-20261228' }}
+  COMMIT: ${{ inputs.commit || 'b6514bf07d649b327b4d13e49994a3e797d87dd4' }}
+  TITLE: ROCKNIX RG DS 2026-12-28
 
 jobs:
   release:
